@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base64 在线工具 — 本地优先、零上传、免费</title>
+  <meta name="description" content="本地优先的 Base64 编解码工具：双向、中文不乱码、批量逐行、文件支持、URL-safe。所有计算在浏览器本地完成，零上传、断网可用、无需登录免费。" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://base64.example.com/" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- 零网络：无任何外部 CDN / 脚本 / 字体引用 -->
+
+  <!-- B7：基础 Schema 结构化数据（SoftwareApplication，本地优先/零上传卖点） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Base64 在线编解码工具",
+    "description": "本地优先的 Base64 编解码在线工具：双向（编码+解码同页）、中文不乱码（支持 UTF-8 / GBK / GB18030）、批量逐行、文件支持、URL-safe。所有计算在浏览器本地完成，零上传、断网可用、免费、无需登录。",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    },
+    "featureList": [
+      "本地双向编解码",
+      "零上传",
+      "中文不乱码",
+      "批量逐行",
+      "文件支持",
+      "URL-safe"
+    ],
+    "url": "https://base64.example.com/"
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="./index.html" aria-label="Base64 工具首页">Base64 工具箱</a>
+      <p class="tagline">本地优先 · 零上传 · 中文不乱码 · 免费无登录</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Base64 在线编解码工具</h1>
+      <p class="privacy-note" role="note">
+        <strong>🔒 你的数据不会离开本机</strong>：所有编解码都在浏览器本地内存中完成，
+        <em>零上传、不联网、可断网使用</em>。敏感配置、令牌、图片请放心处理。
+      </p>
+      <p class="security-note" role="note">
+        ⚠️ <strong>Base64 不是加密</strong>。Base64 只是编码格式，不提供任何保密性，
+        任何人都能解码。请勿用它保护真正的机密数据。
+      </p>
+    </section>
+
+    <!-- 全局设置 -->
+    <section class="settings card" aria-label="全局设置">
+      <div class="setting-row">
+        <label for="charset">字符集</label>
+        <select id="charset">
+          <option value="utf-8" selected>UTF-8</option>
+          <option value="gbk">GBK / GB18030（中文常用）</option>
+          <option value="ascii">ASCII</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label class="switch">
+          <input type="checkbox" id="urlsafe" />
+          <span>URL-safe（Base64URL：`-`/`_`，去 `=`）</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 文本：encode + decode 双区 -->
+    <section class="card" aria-label="文本编解码">
+      <h2>文本编解码</h2>
+      <div class="double-pane">
+        <div class="pane">
+          <label for="input-text">原文 / 待解码内容</label>
+          <textarea id="input-text" rows="8" spellcheck="false"
+            placeholder="在此输入要编码为 Base64 的文本，或粘贴要解码的 Base64 内容……"></textarea>
+          <div class="pane-actions">
+            <button type="button" id="btn-encode">编码 → Base64</button>
+            <button type="button" id="btn-decode">解码 ← 原文</button>
+            <button type="button" class="ghost" id="btn-clear">清空</button>
+          </div>
+        </div>
+        <div class="pane">
+          <label for="output-text">输出结果</label>
+          <textarea id="output-text" rows="8" readonly spellcheck="false"
+            placeholder="结果将显示在这里……"></textarea>
+          <div class="pane-actions">
+            <button type="button" id="btn-copy">复制结果</button>
+            <button type="button" class="ghost" id="btn-swap">⇄ 对调（快捷往返）</button>
+          </div>
+        </div>
+      </div>
+      <p class="status" id="text-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 批量逐行 -->
+    <section class="card" aria-label="批量逐行">
+      <h2>批量逐行</h2>
+      <div class="double-pane">
+        <div class="pane">
+          <label for="batch-input">逐行输入（每行一条）</label>
+          <textarea id="batch-input" rows="6" spellcheck="false"
+            placeholder="第一行&#10;第二行&#10;第三行"></textarea>
+        </div>
+        <div class="pane">
+          <label for="batch-output">逐行输出（一一对应）</label>
+          <textarea id="batch-output" rows="6" readonly spellcheck="false"
+            placeholder="结果将按行一一对应显示……"></textarea>
+        </div>
+      </div>
+      <div class="pane-actions">
+        <button type="button" id="btn-batch-encode">批量编码</button>
+        <button type="button" id="btn-batch-decode">批量解码</button>
+      </div>
+      <p class="status" id="batch-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 文件 -->
+    <section class="card" aria-label="文件编解码">
+      <h2>文件（图片/文档）编码为 Base64</h2>
+      <p class="hint">文件在本地转为 Base64，不上传任何服务器。单文件上限 50MB，超出将自动拦截。</p>
+      <div class="file-row">
+        <input type="file" id="file-input" />
+        <button type="button" id="btn-file-encode" disabled>转换为 Base64</button>
+      </div>
+      <p class="status" id="file-status" role="status" aria-live="polite"></p>
+      <div class="pane" id="file-result-wrap" hidden>
+        <label for="file-output">文件 Base64 数据（Data URL）</label>
+        <textarea id="file-output" rows="5" readonly spellcheck="false"></textarea>
+        <div class="pane-actions">
+          <button type="button" id="btn-file-copy">复制</button>
+          <button type="button" id="btn-file-download">下载还原文件</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card faq" aria-label="说明">
+      <h2>使用说明与隐私</h2>
+      <h3>Base64 是编码，不是加密</h3>
+      <p>Base64 将二进制或文本转换为可打印字符形式，方便在网络与文本协议中传输。它完全可逆，不提供任何保密性。真正需要保密的数据请使用合适的加密算法（如 AES）。</p>
+      <h3>本地优先、零上传</h3>
+      <p>本工具所有计算均在浏览器本地内存完成，没有后端服务器，不发送任何网络请求，断网可正常使用。你可以用浏览器的「文件 → 打开文件」离线打开本页面（file://）。</p>
+      <h3>字符集</h3>
+      <ul>
+        <li><strong>UTF-8</strong>：现代通用编码，支持所有文字与表情符号。</li>
+        <li><strong>GBK / GB18030</strong>：中文环境常用，覆盖常用汉字与 GBK 常用区；超出内置表的冷僻字会如实报错，不会生成乱码。</li>
+        <li><strong>ASCII</strong>：仅 7 位字符，中文等非 ASCII 字符无法表示。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Base64 工具箱 — 本地优先、免费、无需登录、无需安装。</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * DESIGN.md — 暖奶油编辑风设计系统（Claude 参考）。
+ * - :root = 浅色（奶油画布），.dark = 深色（深暖棕画布），均由 next-themes 切换。
+ * - 所有颜色为 HSL 三元组 CSS 变量；tailwind.config.ts 用
+ *   hsl(var(--x) / <alpha-value>) 映射，支持 bg-primary/10 等透明度修饰。
+ * - 深色产品面板（panel / on-dark）在浅色与深色主题下都保持深底浅字，
+ *   用于代码工具面板与页脚，构成页面的“奶油 → 深色”节奏。
+ */
+
+@layer base {
+  :root {
+    /* 画布与文字 */
+    --canvas: 48 33% 97%; /* #faf9f5 */
+    --ink: 60 3% 8%; /* #141413 */
+    --body-text: 60 3% 23%; /* #3d3d3a */
+    --body-strong: 60 3% 14%; /* #252523 */
+    --muted-text: 45 4% 41%; /* #6c6a64 */
+    --muted-soft: 45 5% 53%; /* #8e8b82 */
+
+    /* 奶油面 */
+    --surface-soft: 37 39% 94%; /* #f5f0e8 */
+    --surface-card: 39 35% 90%; /* #efe9de */
+    --surface-strong: 38 32% 87%; /* #e8e0d2 */
+    --hairline: 30 22% 87%; /* #e6dfd8 */
+    --hairline-soft: 35 23% 90%; /* #ebe6df */
+
+    /* 深色产品面（两种主题下都保持深色） */
+    --panel: 40 7% 9%; /* #181715 */
+    --panel-soft: 45 7% 11%; /* #1f1e1b */
+    --panel-elevated: 36 7% 14%; /* #252320 */
+    --on-dark: 48 33% 97%; /* #faf9f5 */
+    --on-dark-soft: 42 5% 61%; /* #a09d96 */
+    --footer: 40 7% 9%;
+
+    /* 珊瑚主色 */
+    --primary: 15 52% 58%; /* #cc785c */
+    --primary-active: 15 46% 45%; /* #a9583e */
+    --primary-foreground: 0 0% 100%;
+
+    /* 固定奶油色（用于珊瑚色块上的反差按钮，不随主题反转） */
+    --cream: 48 33% 97%;
+    --cream-ink: 60 3% 8%;
+
+    /* 语义状态色 */
+    --success: 134 45% 33%;
+    --success-bg: 134 40% 93%;
+    --success-on-dark: 134 45% 66%;
+    --warning: 44 80% 38%;
+    --danger: 0 55% 42%;
+    --danger-bg: 0 65% 95%;
+    --danger-on-dark: 0 70% 72%;
+    --teal: 168 39% 54%;
+    --amber: 32 76% 63%;
+  }
+
+  .dark {
+    /* 深色主题：深暖棕画布 + 奶油文字 */
+    --canvas: 40 7% 9%;
+    --ink: 48 33% 97%;
+    --body-text: 42 5% 75%;
+    --body-strong: 48 33% 90%;
+    --muted-text: 42 5% 61%;
+    --muted-soft: 42 5% 52%;
+
+    --surface-soft: 45 7% 11%;
+    --surface-card: 36 7% 14%;
+    --surface-strong: 36 6% 18%;
+    --hairline: 40 6% 23%;
+    --hairline-soft: 40 6% 19%;
+
+    --panel: 45 7% 11%;
+    --panel-soft: 40 7% 9%;
+    --panel-elevated: 36 7% 17%;
+    --on-dark: 48 33% 97%;
+    --on-dark-soft: 42 5% 61%;
+    --footer: 0 0% 5%;
+
+    --primary: 15 52% 58%;
+    --primary-active: 15 46% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --success: 134 45% 62%;
+    --success-bg: 134 25% 16%;
+    --success-on-dark: 134 45% 66%;
+    --warning: 44 80% 55%;
+    --danger: 0 65% 65%;
+    --danger-bg: 0 35% 18%;
+    --danger-on-dark: 0 70% 72%;
+    --teal: 168 39% 62%;
+    --amber: 32 76% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.22);
+    color: hsl(var(--ink));
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  /* 状态提示底色。颜色键带 "-bg" 会被 Tailwind 当作透明度修饰符解析，
+   * 故不经 theme.colors 生成，在这里显式注册。 */
+  .bg-success-bg {
+    background-color: hsl(var(--success-bg));
+  }
+  .bg-danger-bg {
+    background-color: hsl(var(--danger-bg));
+  }
+
+  /* 图片 / Data URL 预览底纹（奶油色系，浅深主题均可见） */
+  .bg-checkerboard {
+    background-image: linear-gradient(
+        45deg,
+        hsl(var(--hairline) / 0.55) 25%,
+        transparent 25%,
+        transparent 75%,
+        hsl(var(--hairline) / 0.55) 75%
+      ),
+      linear-gradient(
+        45deg,
+        hsl(var(--hairline) / 0.55) 25%,
+        transparent 25%,
+        transparent 75%,
+        hsl(var(--hairline) / 0.55) 75%
+      );
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+  }
+}
